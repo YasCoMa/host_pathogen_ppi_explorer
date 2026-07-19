@@ -13,7 +13,7 @@ Follow the steps described in https://www.digitalocean.com/community/tutorials/h
 
 ### Feed database with PPI data
 The script feed\_genomes\_database/prepare\_for\_augmentation.py contains functions to create the data requirements to run the PPI augmentation.
-The script feed\_genomes\_database/prepare\_db.py creates a user for the mongo database and feed the ppis and protein functional annotations into the mongodb. This script only needs pymongo as dependency. You must run this script inside the eed\_genomes\_database folder.
+The script feed\_genomes\_database/prepare\_db.py creates a user for the mongo database and feed the ppis and protein functional annotations into the mongodb. This script only needs pymongo as dependency. You must run this script inside the feed\_genomes\_database folder.
 - Create db user: `python prepare_db.py 1`
 - Feed PPIs data: `python prepare_db.py 2`
 
