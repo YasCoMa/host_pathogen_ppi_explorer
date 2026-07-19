@@ -1,0 +1,155 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head> 
+        <title>Protein Information</title> 
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+        <link rel="stylesheet" type="text/css" href="/webjars/bootstrap/dist/css/bootstrap.min.css" />
+        <script src="/webjars/bootstrap/dist/js/bootstrap.min.js"></script>
+        <script src="/webjars/cytoscape/dist/cytoscape.min.js"></script>
+    </head>
+
+    <body>
+        <style>
+            #net{
+                width: 100%;
+                height: 800px;
+            }
+        </style>
+
+        <div class="container mt-5">
+            <header>
+                <h1>Welcome to Host-Pathogen PPIs explorer</h1>
+
+                <a href="/">Go to Home</a>
+                <hr />
+
+                <nav class="nav nav-tabs">
+                    <a class="nav-link active" data-bs-toggle="tab" data-bs-target="#info" href="#">Protein Information</a>
+                    <a class="nav-link" data-bs-toggle="tab" data-bs-target="#ppinet" href="#">Network</a>
+                </nav>
+            </header>
+
+            <main>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="info" role="tabpanel">
+                        <div class="container">
+                            <div id="information" class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+                                <p th:text="'Protein: ' + ${id} " />
+                                <p th:text="'Name: ' + ${name} " />
+                                <p th:text="'GO-MF: ' + ${go_mf} " />
+                                <p th:text="'GO-CC: ' + ${go_cc} " />
+                                <p th:text="'GO-BP: ' + ${go_bp} " />
+                                <p th:text="'Organism: ' + ${organism} " />
+                                <p th:text="'Number of PPIs: ' + ${length_ppis} " />
+                                <span id="netrender" style="display: none;" th:text="${network}" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="ppinet" role="tabpanel">
+                        <div class="container">
+                            <div id="net"> </div>
+                            <script>
+                                var cy = cytoscape({
+
+                                    container: document.getElementById('net'), // container to render in
+
+                                    elements: JSON.parse(document.getElementById('netrender').innerHTML),
+                                    /*elements: [ // list of graph elements to start with
+                                    { data: { id: 'a' } }, { data: { id: 'b' } }, { data: { id: 'ab', source: 'a', target: 'b' } }
+                                    ],*/
+
+                                    style: [ // the stylesheet for the graph
+                                        {
+                                            selector: 'node',
+                                            style: {
+                                            'background-color': '#666',
+                                            'label': 'data(id)'
+                                            }
+                                        },
+
+                                        {
+                                            selector: 'edge',
+                                            style: {
+                                            'width': 3,
+                                            'line-color': '#ccc',
+                                            'target-arrow-color': '#ccc',
+                                            'target-arrow-shape': 'triangle',
+                                            'curve-style': 'bezier'
+                                            }
+                                        }
+                                    ],
+
+                                    layout: {
+                                        name: 'cose', // 'cose' is a built-in force-directed physics layout
+                                        animate: true,
+                                        refresh: 20,
+                                        fit: true,    // Fits the viewport to the nodes automatically
+                                        padding: 30
+                                    }
+
+                                });
+
+                                cy.on('tap', 'node', function(evt){
+                                    var clickedNode = evt.target; // Get the clicked node element
+                                    let proteinId = clickedNode.id(); // Get the ID of the clicked node
+                                    fetchProteinInformation(proteinId); // Call the function to fetch protein information
+                                    console.log('Clicked node ID: ' + clickedNode.id());
+                                    
+                                });
+
+                                function fetchProteinInformation(proteinId) {
+                                    fetch( `/api/get-protein-information/${proteinId}`, {
+                                            method: 'GET',
+                                            headers: {
+                                                'Content-Type': 'application/json'
+                                            }
+                                        })
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            console.log('Protein information:', data);
+                                            let content = `
+                                                <p><strong>Name:</strong> ${data.protein_names.join(', ')}</p>
+                                                <p><strong>GO-MF:</strong> ${data.go_mf.join(', ')}</p>
+                                                <p><strong>GO-CC:</strong> ${data.go_cc.join(', ')}</p>
+                                                <p><strong>GO-BP:</strong> ${data.go_bp.join(', ')}</p>
+                                                <p><strong>Organism:</strong> ${data.organism.join(', ')}</p>
+                                            `;
+                                            document.getElementById('partnerDetails').innerHTML = content;
+                                            
+                                            let options = {};
+                                            var myModal = new bootstrap.Modal(document.getElementById('partnerInfo'), options);
+                                            myModal.show();
+                                        })
+                                        .catch(error => console.error('Error fetching organisms:', error));
+                                }
+                            </script>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <div class="modal fade" id="partnerInfo" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Partner Information</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body" id="partnerDetails">
+                        <!-- Partner details will be populated here -->
+                        
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </body>
+</html>

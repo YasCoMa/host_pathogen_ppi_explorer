@@ -1,0 +1,37 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head> 
+        <title>Getting Started: Serving Web Content</title> 
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+        <link rel="stylesheet" type="text/css" href="/webjars/bootstrap/dist/css/bootstrap.min.css" />
+        <script src="/webjars/bootstrap/dist/js/bootstrap.min.js"></script>
+    </head>
+
+    <body>
+        <header>
+            <h1>PPIs extension</h1>
+            <nav class="nav nav-tabs">
+                <a class="nav-link active" data-bs-toggle="tab" data-bs-target="#info" href="#">teste</a>
+                <a class="nav-link" data-bs-toggle="tab" data-bs-target="#ppinet" href="#">teste2</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="info" role="tabpanel">
+                    <div class="container">
+                        <div id="information">
+                            <p th:text="'Hello, ' + ${name} + '!'" />
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="ppinet" role="tabpanel">
+                    <div class="container">
+                        <div id="load">Nothing here yet...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </body>
+</html>

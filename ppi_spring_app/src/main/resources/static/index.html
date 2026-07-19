@@ -1,0 +1,108 @@
+<!DOCTYPE HTML>
+<html>
+    <head> 
+        <title>TargetPathogen - PPIs extension</title> 
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+        <link rel="stylesheet" type="text/css" href="/webjars/bootstrap/dist/css/bootstrap.min.css" />
+        <script src="/webjars/bootstrap/dist/js/bootstrap.min.js"></script>
+    </head>
+
+    <body>
+        <div class="container mt-5">
+            <h1>Welcome to Host-Pathogen PPIs explorer</h1>
+            <hr />
+            
+            <div class="col-md-12">
+                <div class="mb-3" id="select_organism">
+                    <label for="searchableSelect" class="form-label">Choose an organism</label>
+                    <input class="form-control" list="datalistOptions" id="searchableSelect" placeholder="Type to search...">
+                    <datalist id="datalistOptions">
+                    </datalist>
+                </div>
+                <div class="mb-3">
+                    <button class="btn btn-primary" id="fetchProteins" onclick="fetchOrganismProteins()">Fetch Proteins</button>
+                </div>
+
+
+                <div class="mb-3 row justify-content-center g-2" id="proteinsList">
+                    <div class="col-md-3 p-4 border border-2 border-primary rounded-3">prot1</div>
+                </div>
+            </div>
+
+            <script>
+                function getOrganisms() {
+                    fetch('/api/get-organisms')
+                        .then(response => response.json())
+                        .then(data => {
+                            const datalist = document.getElementById('datalistOptions');
+                            datalist.innerHTML = ''; // Clear existing options
+                            data.forEach(organism => {
+                                const option = document.createElement('option');
+                                option.value = organism;
+                                datalist.appendChild(option);
+                            });
+                            document.getElementById('searchableSelect').value = 'Homo sapiens (Human)';
+                            fetchOrganismProteins(); // Clear the input field after populating the datalist
+                        })
+                        .catch(error => console.error('Error fetching organisms:', error));
+                }
+
+                function fetchOrganismProteins() {
+                    let organism = document.getElementById('searchableSelect').value;
+                    if(organism === "") {
+                        alert("Please select an organism.");
+                        return;
+                    }
+
+                    fetch('/api/get-proteins-by-organism', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ organism: organism })
+                    })
+                    .then( async (response) => {
+                        let proteins = await response.json();
+                        console.log(proteins)
+                        let content = "";
+                        for(let p of proteins){
+                            content += `
+                            <div class="col-md-3 p-4 border border-2 border-primary rounded-3">
+                                <a href="/protein-information/${p.id}">${p.id} - ${p.name}</a>
+                            </div>
+                            `;
+                        }
+                        document.getElementById('proteinsList').innerHTML = content;
+                    })
+                    .then(data => {
+                        console.log('Proteins from organism:', data);
+                        // You can update the UI with the received data here
+                    })
+                    .catch(error => {
+                        console.error('Error fetching proteins:', error);
+                    });
+                }
+
+                getOrganisms();
+                // Call the function to populate the datalist on page load
+            </script>
+
+            <script type="importmap">
+                {
+                    "imports": {
+                        "bootstrap": "/npm/bootstrap",
+                        "@popperjs/core": "/npm/@popperjs/core"
+                        "cytoscape": "/npm/cytoscape/core"
+                    }
+                }
+            </script>
+            <script type="module">
+                import 'bootstrap';
+                import 'cytoscape';
+            </script>
+        </div>
+    </body>
+
+    
+</html>
